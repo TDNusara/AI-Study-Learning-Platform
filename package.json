@@ -1,0 +1,30 @@
+{
+  "name": "ai-study-learning-platform",
+  "version": "1.0.0",
+  "description": "Production-ready AI Study & Learning Platform using RAG, Next.js, Express, and PostgreSQL pgvector",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "db:migrate": "npm --prefix backend run db:migrate",
+    "db:generate": "npm --prefix backend run db:generate",
+    "db:studio": "npm --prefix backend run db:studio"
+  },
+  "keywords": [
+    "rag",
+    "education",
+    "ai",
+    "nextjs",
+    "express",
+    "pgvector",
+    "prisma"
+  ],
+  "author": "",
+  "license": "ISC"
+}
