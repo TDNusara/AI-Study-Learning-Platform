@@ -8,13 +8,14 @@
     "frontend"
   ],
   "scripts": {
-    "dev:backend": "npm --prefix backend run dev",
-    "dev:frontend": "npm --prefix frontend run dev",
-    "build:backend": "npm --prefix backend run build",
-    "build:frontend": "npm --prefix frontend run build",
-    "db:migrate": "npm --prefix backend run db:migrate",
-    "db:generate": "npm --prefix backend run db:generate",
-    "db:studio": "npm --prefix backend run db:studio"
+    "dev:backend": "node node_modules/tsx/dist/cli.mjs watch backend/src/server.ts",
+    "dev:frontend": "node node_modules/next/dist/bin/next dev frontend",
+    "build:backend": "node node_modules/typescript/bin/tsc --project backend/tsconfig.json",
+    "build:frontend": "node node_modules/next/dist/bin/next build frontend",
+    "test:backend": "node node_modules/vitest/vitest.mjs run --root backend",
+    "db:generate": "node node_modules/prisma/build/index.js generate --schema=backend/prisma/schema.prisma",
+    "db:migrate": "node node_modules/prisma/build/index.js migrate dev --schema=backend/prisma/schema.prisma",
+    "db:studio": "node node_modules/prisma/build/index.js studio --schema=backend/prisma/schema.prisma"
   },
   "keywords": [
     "rag",
