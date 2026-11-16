@@ -95,4 +95,24 @@ export class DocumentController {
       next(err);
     }
   }
+
+  static async process(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.user!.userId;
+      const id = req.params.id as string;
+
+      // Verify ownership
+      await DocumentService.getDocumentById(userId, id);
+
+      const { IngestionService } = await import('../services/ingestionService');
+      await IngestionService.processDocument(id);
+
+      res.status(200).json({
+        success: true,
+        message: 'Document processed and vectorized successfully',
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
 }

@@ -56,6 +56,13 @@ export class DocumentService {
       },
     });
 
+    // 5. Asynchronously trigger text extraction & embedding in background
+    import('./ingestionService').then(({ IngestionService }) => {
+      IngestionService.processDocument(document.id).catch((err) => {
+        console.error(`Background ingestion error for ${document.id}:`, err);
+      });
+    });
+
     return document;
   }
 
