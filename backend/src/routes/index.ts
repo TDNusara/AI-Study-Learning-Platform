@@ -4,6 +4,8 @@ import { authRoutes } from './authRoutes';
 import { subjectRoutes } from './subjectRoutes';
 import { documentRoutes } from './documentRoutes';
 import { aiRoutes } from './aiRoutes';
+import quizRoutes from './quizRoutes';
+import flashcardRoutes from './flashcardRoutes';
 
 const router = Router();
 
@@ -13,5 +15,7 @@ router.use('/auth', authRoutes);
 router.use('/subjects', subjectRoutes);
 router.use('/documents', documentRoutes);
 router.use('/ai', aiRoutes);
+router.use('/quizzes', quizRoutes);
+router.use('/flashcards', flashcardRoutes);
 
 export const apiRouter = router;
