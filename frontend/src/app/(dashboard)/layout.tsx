@@ -16,7 +16,8 @@ import {
   User, 
   Menu, 
   X,
-  Loader2
+  Loader2,
+  Shield
 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { NotificationBell } from '@/components/NotificationBell';
@@ -52,6 +53,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       router.push('/login');
     }
   }, [isLoading, isAuthenticated, router]);
+
+  const displayedNavItems =
+    user?.role === 'ADMIN'
+      ? [...navItems, { label: 'Admin Panel', href: '/admin', icon: Shield }]
+      : navItems;
 
   if (isLoading) {
     return (
@@ -91,7 +97,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         {/* Navigation Items */}
         <nav className="flex-1 space-y-1 px-4 py-6">
-          {navItems.map((item) => {
+          {displayedNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
             return (
@@ -173,7 +179,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {mobileMenuOpen && (
           <div className="border-b border-slate-200 bg-white px-4 py-4 lg:hidden">
             <nav className="space-y-1">
-              {navItems.map((item) => {
+              {displayedNavItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = pathname === item.href;
                 return (

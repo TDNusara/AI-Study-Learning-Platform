@@ -8,6 +8,7 @@ import quizRoutes from './quizRoutes';
 import flashcardRoutes from './flashcardRoutes';
 import analyticsRoutes from './analyticsRoutes';
 import notificationRoutes from './notificationRoutes';
+import adminRoutes from './adminRoutes';
 
 const router = Router();
 
@@ -21,5 +22,6 @@ router.use('/quizzes', quizRoutes);
 router.use('/flashcards', flashcardRoutes);
 router.use('/analytics', analyticsRoutes);
 router.use('/notifications', notificationRoutes);
+router.use('/admin', adminRoutes);
 
 export const apiRouter = router;
