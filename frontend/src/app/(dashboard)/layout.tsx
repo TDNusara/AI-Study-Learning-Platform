@@ -43,10 +43,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
   const { user, isAuthenticated, isLoading, checkAuth, logout } = useAuthStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [tookTooLong, setTookTooLong] = useState(false);
 
   useEffect(() => {
     checkAuth();
-  }, [checkAuth]);
+    const timeout = setTimeout(() => {
+      setTookTooLong(true);
+    }, 3000);
+    return () => clearTimeout(timeout);
+  }, []);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -62,9 +67,29 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-3 max-w-xs text-center p-6 bg-white rounded-2xl border border-slate-200 shadow-sm">
           <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-          <p className="text-sm font-medium text-slate-600">Verifying session...</p>
+          <p className="text-sm font-semibold text-slate-800">Verifying session...</p>
+          <p className="text-xs text-slate-400">Checking your authenticated status</p>
+          {tookTooLong && (
+            <div className="pt-2 flex flex-col gap-2 w-full animate-in fade-in">
+              <button
+                onClick={() => router.push('/login')}
+                className="w-full px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition"
+              >
+                Go to Login
+              </button>
+              <button
+                onClick={() => {
+                  localStorage.clear();
+                  window.location.href = '/login';
+                }}
+                className="text-xs text-slate-500 hover:text-slate-800 underline"
+              >
+                Clear Saved Session & Re-login
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );
