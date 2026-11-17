@@ -1,11 +1,18 @@
 import { apiClient } from './apiClient';
 import { Document, UploadDocumentResponse } from '../types/document';
 
+export type DocumentItem = Document;
+export * from '../types/document';
+
 export const documentService = {
   async getAll(subjectId?: string): Promise<Document[]> {
     const params = subjectId ? { subjectId } : {};
     const res = await apiClient.get<{ success: boolean; data: Document[] }>('/documents', { params });
     return res.data.data;
+  },
+
+  async getDocuments(subjectId?: string): Promise<Document[]> {
+    return this.getAll(subjectId);
   },
 
   async getById(id: string): Promise<Document> {

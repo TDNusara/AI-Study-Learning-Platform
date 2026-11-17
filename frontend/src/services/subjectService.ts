@@ -1,6 +1,8 @@
 import { apiClient } from './apiClient';
 import { Subject, CreateSubjectInput, UpdateSubjectInput } from '../types/subject';
 
+export * from '../types/subject';
+
 export const subjectService = {
   async getAll(): Promise<Subject[]> {
     const res = await apiClient.get<{ success: boolean; data: Subject[] }>('/subjects');
