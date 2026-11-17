@@ -19,6 +19,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
+import { NotificationBell } from '@/components/NotificationBell';
 
 interface NavItem {
   label: string;
@@ -138,6 +139,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       {/* Main Content Area */}
       <div className="flex flex-1 flex-col">
+        {/* Desktop Top Bar with Notification Center */}
+        <header className="hidden lg:flex h-16 items-center justify-between border-b border-slate-200 bg-white px-8">
+          <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            {navItems.find((n) => n.href === pathname)?.label || 'Dashboard'}
+          </div>
+          <div className="flex items-center gap-3">
+            <NotificationBell />
+          </div>
+        </header>
+
         {/* Mobile Header */}
         <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-6 lg:hidden">
           <div className="flex items-center gap-2">
@@ -147,12 +158,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <span className="font-bold text-slate-900">CogniStudy AI</span>
           </div>
 
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </header>
 
         {/* Mobile Dropdown Menu */}
