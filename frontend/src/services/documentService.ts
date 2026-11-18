@@ -68,4 +68,8 @@ export const documentService = {
   async delete(id: string): Promise<void> {
     await apiClient.delete(`/documents/${id}`);
   },
+
+  async reprocess(id: string): Promise<void> {
+    await apiClient.post(`/documents/${id}/process`);
+  },
 };

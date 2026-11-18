@@ -39,42 +39,63 @@ export class DocumentExtractor {
   private static async extractFromPdf(buffer: Buffer): Promise<ExtractionResult> {
     const pages: ExtractedPage[] = [];
 
-    // Custom pager function for pdf-parse to split by page
-    let currentPage = 1;
-    const pager = (pageData: any) => {
-      const text = pageData.getTextContent().then((textContent: any) => {
-        let lastY, textStr = '';
-        for (const item of textContent.items) {
-          if (lastY == item.transform[5] || !lastY) {
-            textStr += item.str;
-          } else {
-            textStr += '\n' + item.str;
+    try {
+      // 1. Check for pdf-parse v2 (PDFParse class)
+      const pdfParseModule = require('pdf-parse');
+      const PDFParseClass = pdfParseModule.PDFParse || pdfParseModule.default?.PDFParse;
+
+      if (PDFParseClass) {
+        const uint8 = new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+        const parser = new PDFParseClass(uint8);
+        await parser.load();
+        const textResult = await parser.getText();
+
+        if (textResult && Array.isArray(textResult.pages) && textResult.pages.length > 0) {
+          for (let i = 0; i < textResult.pages.length; i++) {
+            const p = textResult.pages[i];
+            const rawText = typeof p === 'string' ? p : p.text || '';
+            const cleaned = this.cleanText(rawText);
+            if (cleaned.length > 0) {
+              pages.push({
+                pageNumber: p.num ?? (i + 1),
+                text: cleaned,
+              });
+            }
           }
-          lastY = item.transform[5];
         }
 
-        const cleaned = DocumentExtractor.cleanText(textStr);
-        if (cleaned.length > 0) {
-          pages.push({ pageNumber: currentPage, text: cleaned });
+        if (pages.length === 0 && textResult.text) {
+          const cleaned = this.cleanText(textResult.text);
+          if (cleaned.length > 0) {
+            pages.push({ pageNumber: 1, text: cleaned });
+          }
         }
-        currentPage++;
-        return textStr;
-      });
-      return text;
-    };
 
-    const data = await pdfParse(buffer, { pager });
+        const totalPages = Math.max(pages.length, textResult.total || 1);
+        const totalLength = pages.reduce((sum, p) => sum + p.text.length, 0);
 
-    // Fallback if custom pager did not populate
-    if (pages.length === 0 && data.text) {
-      const fullCleaned = this.cleanText(data.text);
-      pages.push({ pageNumber: 1, text: fullCleaned });
+        return { pages, totalPages, totalLength };
+      }
+
+      // 2. Fallback for legacy v1 function if present
+      if (typeof pdfParseModule === 'function') {
+        const data = await pdfParseModule(buffer);
+        if (data.text) {
+          const cleaned = this.cleanText(data.text);
+          pages.push({ pageNumber: 1, text: cleaned });
+        }
+        return {
+          pages,
+          totalPages: data.numpages || 1,
+          totalLength: pages.reduce((sum, p) => sum + p.text.length, 0),
+        };
+      }
+    } catch (err: any) {
+      console.error('PDF parsing error in DocumentExtractor:', err);
+      throw new Error(`PDF text extraction failed: ${err.message || 'Corrupt or unreadable PDF'}`);
     }
 
-    const totalPages = Math.max(pages.length, data.numpages || 1);
-    const totalLength = pages.reduce((sum, p) => sum + p.text.length, 0);
-
-    return { pages, totalPages, totalLength };
+    return { pages, totalPages: pages.length || 1, totalLength: 0 };
   }
 
   private static async extractFromDocx(buffer: Buffer): Promise<ExtractionResult> {

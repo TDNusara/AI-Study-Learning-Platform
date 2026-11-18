@@ -16,7 +16,8 @@ import {
   Filter, 
   File, 
   BookOpen,
-  ArrowRight
+  ArrowRight,
+  RotateCw
 } from 'lucide-react';
 import { documentService } from '@/services/documentService';
 import { subjectService } from '@/services/subjectService';
@@ -117,9 +118,37 @@ export default function DocumentsPage() {
     }
   };
 
+  const [reprocessingId, setReprocessingId] = useState<string | null>(null);
+
   useEffect(() => {
     fetchData();
   }, [selectedSubjectFilter]);
+
+  // Auto-poll when any document is pending or processing
+  useEffect(() => {
+    const isProcessing = documents.some(
+      (d) => d.status === 'PENDING' || d.status === 'PROCESSING'
+    );
+    if (!isProcessing) return;
+
+    const timer = setInterval(() => {
+      fetchData();
+    }, 2500);
+
+    return () => clearInterval(timer);
+  }, [documents]);
+
+  const handleReprocess = async (docId: string) => {
+    try {
+      setReprocessingId(docId);
+      await documentService.reprocess(docId);
+      await fetchData();
+    } catch (err: any) {
+      alert(err.message || 'Failed to reprocess document');
+    } finally {
+      setReprocessingId(null);
+    }
+  };
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -357,12 +386,35 @@ export default function DocumentsPage() {
                     </span>
                   </div>
                 )}
+
+                {doc.status === 'FAILED' && doc.errorMessage && (
+                  <div className="mt-3 rounded-lg bg-rose-50 p-2 text-[11px] text-rose-700 border border-rose-200 line-clamp-2" title={doc.errorMessage}>
+                    ⚠️ {doc.errorMessage}
+                  </div>
+                )}
               </div>
 
               <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
-                <span>{formatFileSize(doc.fileSizeBytes)}</span>
+                <div className="flex items-center gap-2">
+                  <span>{formatFileSize(doc.fileSizeBytes)}</span>
+                  {doc.pageCount > 0 && <span>&bull; {doc.pageCount} pgs</span>}
+                </div>
 
                 <div className="flex items-center gap-1">
+                  {doc.status === 'FAILED' && (
+                    <button
+                      onClick={() => handleReprocess(doc.id)}
+                      disabled={reprocessingId === doc.id}
+                      title="Retry Ingestion"
+                      className="rounded-lg p-1.5 text-amber-600 hover:bg-amber-50 hover:text-amber-700 transition"
+                    >
+                      {reprocessingId === doc.id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <RotateCw className="h-4 w-4" />
+                      )}
+                    </button>
+                  )}
                   <button
                     onClick={() => handleDownload(doc)}
                     title="Download original file"
