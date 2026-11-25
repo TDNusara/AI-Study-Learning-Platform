@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { 
   BookOpen, 
   BrainCircuit, 
@@ -80,9 +81,19 @@ export default function HomePage() {
               )}
             </div>
 
-            <button className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition">
+            <Link
+              href="/login"
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition hidden sm:inline-flex"
+            >
+              Sign In
+            </Link>
+
+            <Link
+              href="/register"
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition"
+            >
               Get Started
-            </button>
+            </Link>
           </div>
         </div>
       </header>
@@ -104,6 +115,23 @@ export default function HomePage() {
         <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-600 leading-relaxed">
           Upload PDFs, slides, and notes. Ask questions with instant page citations, generate interactive quizzes, practice with spaced repetition flashcards, and uncover your exact weak spots.
         </p>
+
+        {/* CTA Buttons */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+          <Link
+            href="/register"
+            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-base font-semibold text-white shadow-lg shadow-blue-500/25 hover:bg-blue-700 transition"
+          >
+            <span>Start Learning Free</span>
+            <ArrowRight className="h-5 w-5" />
+          </Link>
+          <Link
+            href="/login"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-base font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition"
+          >
+            <span>Log In to Account</span>
+          </Link>
+        </div>
 
         {/* System Diagnostics Card */}
         <div className="mx-auto mt-10 max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm text-left">
